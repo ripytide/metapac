@@ -144,14 +144,27 @@ impl Backend for Arch {
         config: &Self::Config,
     ) -> Result<()> {
         if !packages.is_empty() {
+            // `--asexplicit` is deliberately not passed to `--sync` since it
+            // applies to every package in the transaction, which would also
+            // mark all the newly installed dependencies as explicitly
+            // installed. Instead we use `--needed` to skip packages which are
+            // already installed (e.g. as a dependency) and then mark only the
+            // requested packages as explicitly installed afterwards.
+            run_command(
+                [config.package_manager.as_command(), "--sync", "--needed"]
+                    .into_iter()
+                    .chain(no_confirm.then_some("--noconfirm"))
+                    .chain(packages.keys().map(String::as_str)),
+                config.package_manager.change_perms(),
+            )?;
+
             run_command(
                 [
                     config.package_manager.as_command(),
-                    "--sync",
+                    "--database",
                     "--asexplicit",
                 ]
                 .into_iter()
-                .chain(no_confirm.then_some("--noconfirm"))
                 .chain(packages.keys().map(String::as_str)),
                 config.package_manager.change_perms(),
             )?;

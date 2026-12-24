@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- Fixed the `arch` backend marking every dependency pulled in by
+  `metapac sync` as explicitly installed. `pacman --sync --asexplicit` applies
+  the install reason to every package in the transaction, so dependencies then
+  showed up in `metapac unmanaged` and were treated as unmanaged by
+  `metapac clean`. Packages are now installed with `--sync --needed` and only the
+  requested packages are marked with `--database --asexplicit` afterwards
+  (related to #222).
+
 ## [0.10.3] - 2026-10-26
 
 ### Added
