@@ -700,7 +700,7 @@ dependencies = [
 
 [[package]]
 name = "metapac"
-version = "0.10.3"
+version = "0.10.4"
 dependencies = [
  "assert_cmd",
  "clap",
