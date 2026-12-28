@@ -145,13 +145,24 @@ impl Backend for Arch {
     ) -> Result<()> {
         if !packages.is_empty() {
             run_command(
+                [config.package_manager.as_command(), "--sync"]
+                    .into_iter()
+                    .chain(no_confirm.then_some("--noconfirm"))
+                    .chain(packages.keys().map(String::as_str)),
+                config.package_manager.change_perms(),
+            )?;
+
+            // `--sync` already marks newly installed targets as explicitly
+            // installed, but targets which were already installed as a
+            // dependency keep their install reason, so they need to be marked
+            // separately.
+            run_command(
                 [
                     config.package_manager.as_command(),
-                    "--sync",
+                    "--database",
                     "--asexplicit",
                 ]
                 .into_iter()
-                .chain(no_confirm.then_some("--noconfirm"))
                 .chain(packages.keys().map(String::as_str)),
                 config.package_manager.change_perms(),
             )?;
